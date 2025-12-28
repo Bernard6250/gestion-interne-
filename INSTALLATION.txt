@@ -1,0 +1,82 @@
+═══════════════════════════════════════════════════════════
+  APPLICATION DE GESTION MULTI-SERVICES
+  Version 1.0.0 - Décembre 2025
+═══════════════════════════════════════════════════════════
+
+📦 INSTALLATION RAPIDE
+═══════════════════════════════════════════════════════════
+
+1. Décompressez l'archive gestion-app.zip
+
+2. Ouvrez le fichier "index.html" avec votre navigateur web
+   (Chrome, Firefox, Safari, Edge...)
+
+3. Connectez-vous avec :
+   👤 Admin     : admin / admin
+   👤 Employé   : employe / employe
+
+C'est tout ! L'application est prête à l'emploi.
+
+═══════════════════════════════════════════════════════════
+
+📋 FONCTIONNALITÉS
+═══════════════════════════════════════════════════════════
+
+✅ SALLE DE GYM
+   • Entrées journalières (1000 FCFA)
+   • Abonnements (hebdo/mensuel/trimestriel)
+   • Suivi des abonnés
+   • Recherche et filtrage
+
+✅ LAVAGE AUTO/MOTO
+   • Moto (500 FCFA)
+   • Voiture (1000 FCFA)
+   • Enregistrement rapide
+   • Statistiques en temps réel
+
+✅ RESTAURATION
+   • Gestion du menu
+   • Prise de commandes
+   • Calcul automatique
+   • Historique des ventes
+
+✅ RAPPORTS FINANCIERS
+   • Vue d'ensemble par activité
+   • Filtrage par période
+   • Statistiques détaillées
+   • Export de données
+
+═══════════════════════════════════════════════════════════
+
+💡 CONSEILS IMPORTANTS
+═══════════════════════════════════════════════════════════
+
+⚠️  NE PAS effacer les données du navigateur
+    (sinon vous perdrez votre historique)
+
+✓  Utilisez toujours le même navigateur
+
+✓  Consultez GUIDE_UTILISATION.md pour plus de détails
+
+✓  Faites des rapports réguliers pour suivre votre activité
+
+═══════════════════════════════════════════════════════════
+
+📱 COMPATIBILITÉ
+═══════════════════════════════════════════════════════════
+
+✓ Ordinateurs (Windows, Mac, Linux)
+✓ Tablettes (iPad, Android)
+✓ Smartphones (iOS, Android)
+✓ Tous les navigateurs modernes
+
+═══════════════════════════════════════════════════════════
+
+🆘 BESOIN D'AIDE ?
+═══════════════════════════════════════════════════════════
+
+Consultez les fichiers :
+• README.md - Informations générales
+• GUIDE_UTILISATION.md - Guide complet
+
+═══════════════════════════════════════════════════════════

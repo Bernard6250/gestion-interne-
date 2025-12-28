@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restauration - Multi-Services</title>
+    <style>
+        /* ... CSS content ... */
+        :root {
+            /* Color Palette - Blue & White Theme */
+            --primary-color: #2563eb;
+            /* Royal Blue */
+            --primary-dark: #1e40af;
+            /* Darker Blue */
+            --primary-light: #eff6ff;
+            /* Very Light Blue */
+            --secondary-color: #64748b;
+            /* Slate Grey */
+            --accent-color: #0ea5e9;
+            /* Sky Blue */
+
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            /* Light Grey/Blue Background */
+            --text-dark: #1e293b;
+            /* Dark Slate */
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            /* Spacing & Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 0.5rem;
+            --header-height: 64px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Auth Pages (Login) */
+        .login-page {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: var(--primary-color);
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+            gap: 0.5rem;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-light);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+
+        .login-hint {
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Layout - Dashboard */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            /* Hidden on desktop */
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            color: var(--text-dark);
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .content-header h1 {
+            font-size: 1.75rem;
+            color: var(--text-dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Cards & Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            border-left: 4px solid transparent;
+        }
+
+        .stat-primary {
+            border-left-color: var(--primary-color);
+        }
+
+        .stat-success {
+            border-left-color: var(--success);
+        }
+
+        .stat-info {
+            border-left-color: var(--accent-color);
+        }
+
+        .stat-warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-danger {
+            border-left-color: var(--danger);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+
+        .stat-content h3 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .content-section h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-large .modal-content {
+            max-width: 800px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Utilities */
+        .filter-box {
+            display: flex;
+            gap: 1rem;
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Activity Grid */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .activity-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏢 Multi-Services</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Tableau de Bord</span>
+                </a>
+                <a href="gym.html" class="nav-item">
+                    <span class="nav-icon">💪</span>
+                    <span class="nav-text">Salle de Gym</span>
+                </a>
+                <a href="lavage.html" class="nav-item">
+                    <span class="nav-icon">🚗</span>
+                    <span class="nav-text">Lavage Auto/Moto</span>
+                </a>
+                <a href="restaurant.html" class="nav-item active">
+                    <span class="nav-icon">🍽️</span>
+                    <span class="nav-text">Restauration</span>
+                </a>
+                <a href="rapports.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Rapports</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name"></span>
+                </div>
+                <button class="btn btn-logout" id="logoutBtn">Déconnexion</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>🍽️ Restauration</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="newCommandeBtn">➕ Nouvelle Commande</button>
+                    <button class="btn btn-success" id="managePlatsBtn">📋 Gérer le Menu</button>
+                </div>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>CA Aujourd'hui</h3>
+                        <p class="stat-value" id="restaurantCAToday">0 FCFA</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-content">
+                        <h3>Commandes</h3>
+                        <p class="stat-value" id="restaurantCommandesToday">0</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">🍕</div>
+                    <div class="stat-content">
+                        <h3>Plats Vendus</h3>
+                        <p class="stat-value" id="restaurantPlatsToday">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="content-section">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="commandes">Commandes du Jour</button>
+                    <button class="tab-btn" data-tab="menu">Menu</button>
+                    <button class="tab-btn" data-tab="historique">Historique</button>
+                </div>
+
+                <!-- Commandes Tab -->
+                <div class="tab-content active" id="commandesTab">
+                    <h3>Commandes d'Aujourd'hui</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Heure</th>
+                                    <th>Détails</th>
+                                    <th>Quantité</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="commandesTable">
+                                <tr>
+                                    <td colspan="4" class="no-data">Aucune commande aujourd'hui</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Menu Tab -->
+                <div class="tab-content" id="menuTab">
+                    <div class="menu-header">
+                        <h3>Menu Disponible</h3>
+                        <button class="btn btn-primary btn-sm" id="addPlatBtn">➕ Ajouter un Plat</button>
+                    </div>
+                    <div id="menuGrid" class="menu-grid">
+                        <!-- Menu items will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- Historique Tab -->
+                <div class="tab-content" id="historiqueTab">
+                    <h3>Historique des Ventes</h3>
+                    <div class="filter-box">
+                        <input type="date" id="filterDate">
+                        <button class="btn btn-secondary" id="filterBtn">Filtrer</button>
+                        <button class="btn btn-secondary" id="resetFilterBtn">Réinitialiser</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Plats</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historiqueTable">
+                                <tr>
+                                    <td colspan="4" class="no-data">Aucun historique</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nouvelle Commande -->
+    <div class="modal modal-large" id="commandeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouvelle Commande</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="commandeForm">
+                <div class="modal-body">
+                    <div id="commandeItems">
+                        <!-- Commande items will be added here -->
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="addItemBtn">➕ Ajouter un plat</button>
+                    <div class="commande-total">
+                        <h3>Total: <span id="commandeTotal">0</span> FCFA</h3>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelCommandeBtn">Annuler</button>
+                    <button type="submit" class="btn btn-success">Valider la Commande</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ajouter Plat -->
+    <div class="modal" id="platModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajouter un Plat</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="platForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="platNom">Nom du plat *</label>
+                        <input type="text" id="platNom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="platPrix">Prix (FCFA) *</label>
+                        <input type="number" id="platPrix" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelPlatBtn">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Common JavaScript functionality for Multi-Services App
+         */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+            initDateDisplay();
+            initModals();
+            initTabs();
+            initLogout();
+        });
+
+        // Sidebar functionality
+        function initSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.querySelector('.main-content');
+
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 &&
+                        !sidebar.contains(e.target) &&
+                        !sidebarToggle.contains(e.target) &&
+                        sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            }
+
+            // Set active nav item
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            // Mock User Info
+            const userInfo = document.getElementById('userInfo');
+            if (userInfo) {
+                const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : { username: 'Admin' };
+                const userNameEl = userInfo.querySelector('.user-name');
+                if (userNameEl) userNameEl.textContent = user.username;
+            }
+        }
+
+        // Date Display
+        function initDateDisplay() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateEl.textContent = new Date().toLocaleDateString('fr-FR', options);
+            }
+        }
+
+        // Modal System
+        function initModals() {
+            const modals = document.querySelectorAll('.modal');
+            const closeButtons = document.querySelectorAll('.modal-close, .btn-secondary'); // Assuming secondary buttons can close (like cancel)
+
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modal = btn.closest('.modal');
+                    if (modal && btn.classList.contains('modal-close') || btn.id.includes('cancel')) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+
+            // Close on click outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Tab System
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.dataset.tab;
+                    const container = btn.closest('.content-section');
+
+                    // Remove active class from all buttons and content in this container
+                    container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                    // Activate current
+                    btn.classList.add('active');
+                    const targetContent = container.querySelector(`#${tabId}Tab`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                        localStorage.removeItem('user');
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        }
+
+        // Utility: Format Currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(amount).replace('XOF', 'FCFA');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initRestoStats();
+            loadMenu();
+            initRestoModals();
+        });
+
+        function initRestoStats() {
+            // Mock Data
+            const stats = {
+                today: 55000,
+                orders: 32,
+                dishes: 45
+            };
+
+            const els = {
+                today: document.getElementById('restoCAToday'),
+                orders: document.getElementById('restoOrdersToday'),
+                dishes: document.getElementById('restoDishesSold')
+            };
+
+            if (els.today) els.today.textContent = formatCurrency(stats.today);
+            if (els.orders) els.orders.textContent = stats.orders;
+            if (els.dishes) els.dishes.textContent = stats.dishes;
+        }
+
+        function loadMenu() {
+            const menuTable = document.getElementById('menuTable');
+            if (!menuTable) return;
+
+            const menu = [
+                { name: 'Riz Gras', price: 1500, category: 'Plats' },
+                { name: 'Spaghetti', price: 1000, category: 'Plats' },
+                { name: 'Poulet Braisé', price: 3500, category: 'Grillades' },
+                { name: 'Coca Cola', price: 500, category: 'Boissons' }
+            ];
+
+            let html = '';
+            menu.forEach(item => {
+                html += `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.category}</td>
+                <td><strong>${formatCurrency(item.price)}</strong></td>
+                <td>
+                    <button class="btn-sm btn-secondary" onclick="alert('Modifier ${item.name}')">Modifier</button>
+                </td>
+            </tr>
+        `;
+            });
+            menuTable.innerHTML = html;
+        }
+
+        function initRestoModals() {
+            // New Order
+            const newOrderBtn = document.getElementById('newOrderBtn');
+            if (newOrderBtn) {
+                newOrderBtn.addEventListener('click', () => openModal('orderModal'));
+            }
+
+            const orderForm = document.getElementById('orderForm');
+            if (orderForm) {
+                orderForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    alert('Commande enregistrée !');
+                    closeModal('orderModal');
+                    orderForm.reset();
+                });
+            }
+
+            // Add Dish
+            const addDishBtn = document.getElementById('addDishBtn');
+            if (addDishBtn) {
+                addDishBtn.addEventListener('click', () => openModal('dishModal'));
+            }
+
+            const dishForm = document.getElementById('dishForm');
+            if (dishForm) {
+                dishForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    alert('Nouveau plat ajouté au menu !');
+                    closeModal('dishModal');
+                    dishForm.reset();
+                    loadMenu(); // Refresh menu
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

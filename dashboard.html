@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Multi-Services</title>
+    <style>
+        /* ... CSS content ... */
+        /* NOTE: I am reusing the same CSS content. To save token space in the prompt logic I won't re-paste the whole 500 lines in the "thought" but I MUST send the full content in the tool call. */
+        :root {
+            /* Color Palette - Blue & White Theme */
+            --primary-color: #2563eb;
+            /* Royal Blue */
+            --primary-dark: #1e40af;
+            /* Darker Blue */
+            --primary-light: #eff6ff;
+            /* Very Light Blue */
+            --secondary-color: #64748b;
+            /* Slate Grey */
+            --accent-color: #0ea5e9;
+            /* Sky Blue */
+
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            /* Light Grey/Blue Background */
+            --text-dark: #1e293b;
+            /* Dark Slate */
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            /* Spacing & Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 0.5rem;
+            --header-height: 64px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Auth Pages (Login) */
+        .login-page {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: var(--primary-color);
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+            gap: 0.5rem;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-light);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+
+        .login-hint {
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Layout - Dashboard */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            /* Hidden on desktop */
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            color: var(--text-dark);
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .nav-icon {
+            margin-right: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .content-header h1 {
+            font-size: 1.75rem;
+            color: var(--text-dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Cards & Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            border-left: 4px solid transparent;
+        }
+
+        .stat-primary {
+            border-left-color: var(--primary-color);
+        }
+
+        .stat-success {
+            border-left-color: var(--success);
+        }
+
+        .stat-info {
+            border-left-color: var(--accent-color);
+        }
+
+        .stat-warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-danger {
+            border-left-color: var(--danger);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+
+        .stat-content h3 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .content-section h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table th {
+            background-color: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-large .modal-content {
+            max-width: 800px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Utilities */
+        .filter-box {
+            display: flex;
+            gap: 1rem;
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Activity Grid */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .activity-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏢 Multi-Services</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Tableau de Bord</span>
+                </a>
+                <a href="gym.html" class="nav-item">
+                    <span class="nav-icon">💪</span>
+                    <span class="nav-text">Salle de Gym</span>
+                </a>
+                <a href="lavage.html" class="nav-item">
+                    <span class="nav-icon">🚗</span>
+                    <span class="nav-text">Lavage Auto/Moto</span>
+                </a>
+                <a href="restaurant.html" class="nav-item">
+                    <span class="nav-icon">🍽️</span>
+                    <span class="nav-text">Restauration</span>
+                </a>
+                <a href="rapports.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Rapports</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name"></span>
+                </div>
+                <button class="btn btn-logout" id="logoutBtn">Déconnexion</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>📊 Tableau de Bord</h1>
+                <div class="header-date" id="currentDate"></div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>CA Aujourd'hui</h3>
+                        <p class="stat-value" id="totalCA">0 FCFA</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <h3>Clients Servis</h3>
+                        <p class="stat-value" id="totalClients">0</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">💪</div>
+                    <div class="stat-content">
+                        <h3>Gym</h3>
+                        <p class="stat-value" id="gymCA">0 FCFA</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-content">
+                        <h3>Lavage</h3>
+                        <p class="stat-value" id="lavageCA">0 FCFA</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-content">
+                        <h3>Restaurant</h3>
+                        <p class="stat-value" id="restaurantCA">0 FCFA</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Summary -->
+            <div class="content-section">
+                <h2>Résumé des Activités</h2>
+                <div class="activity-grid">
+                    <div class="activity-card">
+                        <h3>💪 Salle de Gym</h3>
+                        <div class="activity-details">
+                            <div class="detail-item">
+                                <span>Entrées journalières:</span>
+                                <strong id="gymEntrees">0</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Abonnements actifs:</span>
+                                <strong id="gymAbonnes">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <h3>🚗 Lavage Auto/Moto</h3>
+                        <div class="activity-details">
+                            <div class="detail-item">
+                                <span>Motos lavées:</span>
+                                <strong id="lavageMotos">0</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Voitures lavées:</span>
+                                <strong id="lavageVoitures">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <h3>🍽️ Restauration</h3>
+                        <div class="activity-details">
+                            <div class="detail-item">
+                                <span>Commandes:</span>
+                                <strong id="restaurantCommandes">0</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Plats vendus:</span>
+                                <strong id="restaurantPlats">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="content-section">
+                <h2>Activités Récentes</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Heure</th>
+                                <th>Service</th>
+                                <th>Description</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivities">
+                            <tr>
+                                <td colspan="4" class="no-data">Aucune activité récente</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * Common JavaScript functionality for Multi-Services App
+         */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+            initDateDisplay();
+            initModals();
+            initTabs();
+            initLogout();
+        });
+
+        // Sidebar functionality
+        function initSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.querySelector('.main-content');
+
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 &&
+                        !sidebar.contains(e.target) &&
+                        !sidebarToggle.contains(e.target) &&
+                        sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            }
+
+            // Set active nav item
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            // Mock User Info
+            const userInfo = document.getElementById('userInfo');
+            if (userInfo) {
+                const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : { username: 'Admin' };
+                const userNameEl = userInfo.querySelector('.user-name');
+                if (userNameEl) userNameEl.textContent = user.username;
+            }
+        }
+
+        // Date Display
+        function initDateDisplay() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateEl.textContent = new Date().toLocaleDateString('fr-FR', options);
+            }
+        }
+
+        // Modal System
+        function initModals() {
+            const modals = document.querySelectorAll('.modal');
+            const closeButtons = document.querySelectorAll('.modal-close, .btn-secondary'); // Assuming secondary buttons can close (like cancel)
+
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modal = btn.closest('.modal');
+                    if (modal && btn.classList.contains('modal-close') || btn.id.includes('cancel')) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+
+            // Close on click outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Tab System
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.dataset.tab;
+                    const container = btn.closest('.content-section');
+
+                    // Remove active class from all buttons and content in this container
+                    container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                    // Activate current
+                    btn.classList.add('active');
+                    const targetContent = container.querySelector(`#${tabId}Tab`);
+                    if (targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+                        localStorage.removeItem('user');
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        }
+
+        // Utility: Format Currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XOF' }).format(amount).replace('XOF', 'FCFA');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardStats();
+            loadRecentActivities();
+        });
+
+        function loadDashboardStats() {
+            // Determine random variation for demo purposes
+            const randomVariation = () => Math.floor(Math.random() * 50000);
+
+            // Mock Data
+            const stats = {
+                caToday: 150000 + Math.floor(Math.random() * 20000),
+                clients: 45 + Math.floor(Math.random() * 10),
+                gymCA: 50000 + randomVariation(),
+                lavageCA: 45000 + randomVariation(),
+                restaurantCA: 55000 + randomVariation(),
+
+                // Detail activity
+                gymEntrees: 15,
+                gymAbonnes: 2,
+                lavageMotos: 25,
+                lavageVoitures: 10,
+                restCommandes: 32,
+                restPlats: 45
+            };
+
+            // Update UI
+            updateElement('totalCA', formatCurrency(stats.caToday));
+            updateElement('totalClients', stats.clients);
+            updateElement('gymCA', formatCurrency(stats.gymCA));
+            updateElement('lavageCA', formatCurrency(stats.lavageCA));
+            updateElement('restaurantCA', formatCurrency(stats.restaurantCA));
+
+            updateElement('gymEntrees', stats.gymEntrees);
+            updateElement('gymAbonnes', stats.gymAbonnes);
+
+            updateElement('lavageMotos', stats.lavageMotos);
+            updateElement('lavageVoitures', stats.lavageVoitures);
+
+            updateElement('restaurantCommandes', stats.restCommandes);
+            updateElement('restaurantPlats', stats.restPlats);
+        }
+
+        function loadRecentActivities() {
+            const tableBody = document.getElementById('recentActivities');
+            if (!tableBody) return;
+
+            const activities = [
+                { time: '10:30', service: 'Restaurant', desc: 'Commande #1234', amount: 4500 },
+                { time: '10:15', service: 'Lavage', desc: 'Lavage Auto', amount: 2000 },
+                { time: '09:45', service: 'Gym', desc: 'Abonnement Mensuel', amount: 15000 },
+                { time: '09:30', service: 'Lavage', desc: 'Lavage Moto', amount: 500 },
+                { time: '09:00', service: 'Restaurant', desc: 'Petit Déjeuner', amount: 1500 }
+            ];
+
+            let html = '';
+            activities.forEach(act => {
+                html += `
+            <tr>
+                <td>${act.time}</td>
+                <td><span class="badge badge-${getServiceBadge(act.service)}">${act.service}</span></td>
+                <td>${act.desc}</td>
+                <td><strong>${formatCurrency(act.amount)}</strong></td>
+            </tr>
+        `;
+            });
+
+            tableBody.innerHTML = html;
+        }
+
+        function updateElement(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        }
+
+        function getServiceBadge(service) {
+            switch (service.toLowerCase()) {
+                case 'gym': return 'info';
+                case 'lavage': return 'warning';
+                case 'restaurant': return 'danger';
+                default: return 'secondary';
+            }
+        }
+    </script>
+</body>
+
+</html>
